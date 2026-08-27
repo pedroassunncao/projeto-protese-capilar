@@ -1,39 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useState } from "react";
 
-const WHATSAPP = "5500000000000";
+const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
 
-const slides = [
-  {
-    kicker: "PRÓTESE CAPILAR PREMIUM",
-    titleA: "Recupere sua",
-    titleB: "autoestima",
-    titleC: "com naturalidade",
-    text: "Soluções capilares personalizadas, acabamento natural e atendimento pensado para devolver confiança em cada detalhe.",
-  },
-  {
-    kicker: "RESULTADO NATURAL",
-    titleA: "Visual leve.",
-    titleB: "Acabamento",
-    titleC: "imperceptível.",
-    text: "Planejamento individual, escolha cuidadosa de textura, densidade e cor para um resultado coerente com o seu estilo.",
-  },
-  {
-    kicker: "CONFORTO NO DIA A DIA",
-    titleA: "Liberdade para",
-    titleB: "viver sua",
-    titleC: "rotina.",
-    text: "Uma experiência pensada para oferecer segurança, praticidade e conforto no trabalho, lazer e momentos importantes.",
-  },
-  {
-    kicker: "ATENDIMENTO PERSONALIZADO",
-    titleA: "Cada história",
-    titleB: "merece um",
-    titleC: "projeto único.",
-    text: "Da avaliação inicial à manutenção, você recebe orientação clara e acompanhamento em todas as etapas.",
-  },
-];
+function createWhatsappUrl(message: string) {
+  return whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+    : "#contato";
+}
 
 const faq = [
   {
@@ -54,33 +30,15 @@ const faq = [
   },
 ];
 
-function Arrow({ direction = "right" }: { direction?: "left" | "right" }) {
-  return <span aria-hidden="true">{direction === "left" ? "←" : "→"}</span>;
+function Arrow() {
+  return <span aria-hidden="true">→</span>;
 }
 
 export default function Home() {
-  const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSlide((current) => (current + 1) % slides.length);
-    }, 7000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const current = slides[slide];
-
-  function next() {
-    setSlide((currentSlide) => (currentSlide + 1) % slides.length);
-  }
-
-  function previous() {
-    setSlide((currentSlide) =>
-      currentSlide === 0 ? slides.length - 1 : currentSlide - 1
-    );
-  }
+  const appointmentUrl = createWhatsappUrl("Olá! Gostaria de agendar uma avaliação.");
+  const informationUrl = createWhatsappUrl("Olá! Gostaria de saber mais sobre prótese capilar.");
 
   return (
     <main>
@@ -93,7 +51,7 @@ export default function Home() {
           </span>
         </a>
 
-        <nav className={`nav ${menuOpen ? "open" : ""}`}>
+        <nav className={`nav ${menuOpen ? "open" : ""}`} aria-label="Navegação principal">
           <a href="#sobre" onClick={() => setMenuOpen(false)}>Sobre</a>
           <a href="#solucoes" onClick={() => setMenuOpen(false)}>Soluções</a>
           <a href="#resultados" onClick={() => setMenuOpen(false)}>Resultados</a>
@@ -102,9 +60,9 @@ export default function Home() {
 
         <a
           className="headerCta"
-          href={`https://wa.me/${WHATSAPP}?text=Olá! Gostaria de agendar uma avaliação.`}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={appointmentUrl}
+          target={whatsappNumber ? "_blank" : undefined}
+          rel={whatsappNumber ? "noopener noreferrer" : undefined}
         >
           Agendar avaliação
         </a>
@@ -112,7 +70,8 @@ export default function Home() {
         <button
           type="button"
           className="menuButton"
-          aria-label="Abrir menu"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span />
@@ -122,32 +81,25 @@ export default function Home() {
       </header>
 
       <section className="hero" id="inicio">
-        <div className="heroGlow" />
-        <div className="heroNoise" />
-
-        <button className="slideArrow left" onClick={previous} aria-label="Slide anterior">
-          <Arrow direction="left" />
-        </button>
-
-        <div className="heroContent" key={slide}>
+        <div className="heroContent">
           <div className="heroCopy">
-            <p className="eyebrow">{current.kicker}</p>
+            <p className="eyebrow">PRÓTESE CAPILAR PERSONALIZADA</p>
             <h1>
-              {current.titleA}
-              <span>{current.titleB}</span>
-              {current.titleC}
+              Aparência natural,
+              <span>decisão informada.</span>
             </h1>
-            <p className="heroText">{current.text}</p>
+            <p className="heroText">
+              Avaliação individual, escolha de textura e densidade e orientação clara sobre aplicação e manutenção.
+            </p>
 
             <div className="heroActions">
               <a
                 className="primaryButton"
-                href={`https://wa.me/${WHATSAPP}?text=Olá! Gostaria de agendar uma avaliação.`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={appointmentUrl}
+                target={whatsappNumber ? "_blank" : undefined}
+                rel={whatsappNumber ? "noopener noreferrer" : undefined}
               >
-                <span>◉</span>
-                Agende pelo WhatsApp
+                {whatsappNumber ? "Agendar pelo WhatsApp" : "Ver informações de contato"}
               </a>
               <a className="secondaryButton" href="#sobre">
                 Saiba mais <Arrow />
@@ -156,61 +108,34 @@ export default function Home() {
           </div>
 
           <div className="heroVisual">
-            <div className="portraitHalo" />
-            <img
+            <Image
               src="/images/hero-protese.png"
-              alt="Modelo demonstrando resultado capilar com aparência natural"
+              alt="Retrato ilustrativo usado na demonstração da landing page"
               className="heroPhoto"
+              fill
+              priority
+              sizes="(max-width: 900px) 100vw, 44vw"
             />
-            <div className="glassCard">
-              <small>RESULTADO</small>
-              <strong>Naturalidade em cada detalhe.</strong>
-            </div>
+            <small className="imageDisclaimer">Imagem ilustrativa gerada para esta demonstração</small>
           </div>
         </div>
-
-        <button className="slideArrow right" onClick={next} aria-label="Próximo slide">
-          <Arrow />
-        </button>
-
-        <div className="slideControls">
-          <span>{String(slide + 1).padStart(2, "0")}</span>
-          <div className="dots">
-            {slides.map((_, index) => (
-              <button
-                key={index}
-                className={slide === index ? "active" : ""}
-                aria-label={`Ir para slide ${index + 1}`}
-                onClick={() => setSlide(index)}
-              />
-            ))}
-          </div>
-          <span>{String(slides.length).padStart(2, "0")}</span>
-        </div>
-      </section>
-
-      <section className="trustStrip">
-        <div><strong>01</strong><span>Atendimento individual</span></div>
-        <div><strong>02</strong><span>Acabamento natural</span></div>
-        <div><strong>03</strong><span>Projeto personalizado</span></div>
-        <div><strong>04</strong><span>Acompanhamento</span></div>
       </section>
 
       <section className="section about" id="sobre">
         <p className="sectionLabel">01 / SOBRE</p>
         <div className="aboutGrid">
           <div>
-            <p className="eyebrow">NATURALIDADE, TÉCNICA E CUIDADO</p>
-            <h2>Mais do que cabelo. <span>Confiança de volta.</span></h2>
+            <p className="eyebrow">AVALIAÇÃO, APLICAÇÃO E MANUTENÇÃO</p>
+            <h2>Uma solução capilar precisa <span>fazer sentido na rotina.</span></h2>
           </div>
           <div className="bodyCopy">
             <p>
-              Cada atendimento começa entendendo quem você é, o resultado que procura e como deseja se sentir.
-              A proposta é combinar estética, conforto e praticidade em uma solução personalizada.
+              Cada atendimento começa pela rotina, pelo resultado esperado e pelas características capilares da pessoa.
+              Cor, textura, densidade e método de fixação precisam ser avaliados em conjunto.
             </p>
             <p>
-              Todo o processo é pensado para ser discreto, acolhedor e objetivo — sem promessas irreais, com
-              orientação clara sobre possibilidades e manutenção.
+              A orientação deve explicar possibilidades, limitações e cuidados de manutenção sem prometer um resultado
+              idêntico para todos os casos.
             </p>
           </div>
         </div>
@@ -220,7 +145,7 @@ export default function Home() {
         <div className="sectionHeading">
           <div>
             <p className="sectionLabel">02 / SOLUÇÕES</p>
-            <h2>Um processo pensado <span>nos detalhes.</span></h2>
+            <h2>Quatro etapas, <span>sem mistério.</span></h2>
           </div>
           <p>Da avaliação inicial ao cuidado contínuo, cada etapa tem um propósito.</p>
         </div>
@@ -252,32 +177,36 @@ export default function Home() {
       <section className="section results" id="resultados">
         <p className="sectionLabel">03 / RESULTADOS</p>
         <div className="resultsIntro">
-          <h2>Naturalidade que <span>não precisa explicar.</span></h2>
+          <h2>Proporção e acabamento <span>mudam o resultado.</span></h2>
           <p>
             Um resultado convincente depende de proporção, acabamento e coerência com o rosto e estilo de cada pessoa.
           </p>
         </div>
 
         <div className="resultGallery">
-          <div className="resultCard resultOne">
+          <figure className="resultCard resultOne">
             <span>ANTES</span>
-            <img
+            <Image
               src="/images/antes.png"
-              alt="Exemplo demonstrativo antes da solução capilar"
+              alt="Imagem ilustrativa da situação anterior à solução capilar"
               className="resultPhoto"
+              fill
+              sizes="(max-width: 900px) 100vw, 34vw"
             />
-          </div>
-          <div className="resultCard resultTwo">
+          </figure>
+          <figure className="resultCard resultTwo">
             <span>DEPOIS</span>
-            <img
+            <Image
               src="/images/depois.png"
-              alt="Exemplo demonstrativo após a solução capilar"
+              alt="Imagem ilustrativa do resultado após a solução capilar"
               className="resultPhoto"
+              fill
+              sizes="(max-width: 900px) 100vw, 34vw"
             />
-          </div>
+          </figure>
           <div className="resultQuote">
-            <span className="quoteMark">“</span>
-            <p>O melhor resultado é aquele que parece simplesmente fazer parte de você.</p>
+            <strong>Imagens demonstrativas</strong>
+            <p>As imagens desta seção foram geradas para o projeto e não representam um atendimento real.</p>
           </div>
         </div>
       </section>
@@ -291,32 +220,44 @@ export default function Home() {
         <div className="faqList">
           {faq.map((item, index) => (
             <button
+              type="button"
               key={item.q}
               className={`faqItem ${faqOpen === index ? "open" : ""}`}
               onClick={() => setFaqOpen(faqOpen === index ? null : index)}
+              aria-expanded={faqOpen === index}
+              aria-controls={`faq-answer-${index}`}
             >
               <div>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{item.q}</strong>
                 <i>{faqOpen === index ? "−" : "+"}</i>
               </div>
-              <p>{item.a}</p>
+              <p id={`faq-answer-${index}`}>{item.a}</p>
             </button>
           ))}
         </div>
       </section>
 
-      <section className="finalCta">
-        <p className="eyebrow">SEU PRÓXIMO PASSO</p>
-        <h2>Pronto para conversar sobre <span>o seu resultado?</span></h2>
-        <a
-          className="primaryButton"
-          href={`https://wa.me/${WHATSAPP}?text=Olá! Gostaria de agendar uma avaliação.`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Agendar uma avaliação <Arrow />
-        </a>
+      <section className="finalCta" id="contato">
+        <p className="eyebrow">CONTATO</p>
+        <h2>Tire dúvidas antes de <span>agendar uma avaliação.</span></h2>
+        {!whatsappNumber && (
+          <p className="demoNotice">O WhatsApp está desativado nesta demonstração. Configure o número para habilitar o contato.</p>
+        )}
+        {whatsappNumber ? (
+          <a
+            className="primaryButton"
+            href={appointmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Agendar uma avaliação <Arrow />
+          </a>
+        ) : (
+          <span className="primaryButton disabledContact" aria-disabled="true">
+            Contato demonstrativo
+          </span>
+        )}
       </section>
 
       <footer>
@@ -333,12 +274,12 @@ export default function Home() {
 
       <a
         className="floatingWhatsapp"
-        href={`https://wa.me/${WHATSAPP}?text=Olá! Gostaria de saber mais.`}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={informationUrl}
+        target={whatsappNumber ? "_blank" : undefined}
+        rel={whatsappNumber ? "noopener noreferrer" : undefined}
         aria-label="Falar pelo WhatsApp"
       >
-        ◉ <span>Fale conosco</span>
+        <span>{whatsappNumber ? "Fale conosco" : "Contato"}</span>
       </a>
     </main>
   );
