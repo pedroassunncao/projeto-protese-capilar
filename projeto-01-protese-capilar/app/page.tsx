@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
 
@@ -10,6 +10,37 @@ function createWhatsappUrl(message: string) {
     ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     : "#contato";
 }
+
+const slides = [
+  {
+    kicker: "PRÓTESE CAPILAR PERSONALIZADA",
+    titleA: "Uma escolha feita",
+    titleB: "para o seu rosto",
+    titleC: "e a sua rotina.",
+    text: "A avaliação considera formato do rosto, cor, textura, densidade e os cuidados que cabem no seu dia a dia.",
+  },
+  {
+    kicker: "COR, TEXTURA E DENSIDADE",
+    titleA: "O resultado muda",
+    titleB: "nos detalhes",
+    titleC: "do acabamento.",
+    text: "A proposta é comparar opções e explicar com clareza o que pode funcionar em cada caso, sem resultado padronizado.",
+  },
+  {
+    kicker: "APLICAÇÃO E MANUTENÇÃO",
+    titleA: "Os cuidados começam",
+    titleB: "antes da aplicação",
+    titleC: "da prótese.",
+    text: "Método de fixação, frequência de manutenção e hábitos da rotina precisam entrar na conversa desde o início.",
+  },
+  {
+    kicker: "ATENDIMENTO INDIVIDUAL",
+    titleA: "Primeiro, entenda",
+    titleB: "as possibilidades",
+    titleC: "e as limitações.",
+    text: "Uma boa avaliação serve para tirar dúvidas e ajudar na decisão — inclusive quando outra solução fizer mais sentido.",
+  },
+];
 
 const faq = [
   {
@@ -30,15 +61,38 @@ const faq = [
   },
 ];
 
-function Arrow() {
-  return <span aria-hidden="true">→</span>;
+function Arrow({ direction = "right" }: { direction?: "left" | "right" }) {
+  return <span aria-hidden="true">{direction === "left" ? "←" : "→"}</span>;
 }
 
 export default function Home() {
+  const [slide, setSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const appointmentUrl = createWhatsappUrl("Olá! Gostaria de agendar uma avaliação.");
   const informationUrl = createWhatsappUrl("Olá! Gostaria de saber mais sobre prótese capilar.");
+  const currentSlide = slides[slide];
+
+  useEffect(() => {
+    if (carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(() => {
+      setSlide((current) => (current + 1) % slides.length);
+    }, 7000);
+
+    return () => window.clearInterval(timer);
+  }, [carouselPaused]);
+
+  function nextSlide() {
+    setCarouselPaused(true);
+    setSlide((current) => (current + 1) % slides.length);
+  }
+
+  function previousSlide() {
+    setCarouselPaused(true);
+    setSlide((current) => (current === 0 ? slides.length - 1 : current - 1));
+  }
 
   return (
     <main>
@@ -64,7 +118,7 @@ export default function Home() {
           target={whatsappNumber ? "_blank" : undefined}
           rel={whatsappNumber ? "noopener noreferrer" : undefined}
         >
-          Agendar avaliação
+          {whatsappNumber ? "Agendar avaliação" : "Ver contato"}
         </a>
 
         <button
@@ -81,16 +135,22 @@ export default function Home() {
       </header>
 
       <section className="hero" id="inicio">
-        <div className="heroContent">
+        <div className="heroGlow" aria-hidden="true" />
+        <div className="heroNoise" aria-hidden="true" />
+
+        <button type="button" className="slideArrow left" onClick={previousSlide} aria-label="Apresentação anterior">
+          <Arrow direction="left" />
+        </button>
+
+        <div className="heroContent" key={slide} aria-live={carouselPaused ? "polite" : "off"}>
           <div className="heroCopy">
-            <p className="eyebrow">PRÓTESE CAPILAR PERSONALIZADA</p>
+            <p className="eyebrow">{currentSlide.kicker}</p>
             <h1>
-              Aparência natural,
-              <span>decisão informada.</span>
+              {currentSlide.titleA}
+              <span>{currentSlide.titleB}</span>
+              {currentSlide.titleC}
             </h1>
-            <p className="heroText">
-              Avaliação individual, escolha de textura e densidade e orientação clara sobre aplicação e manutenção.
-            </p>
+            <p className="heroText">{currentSlide.text}</p>
 
             <div className="heroActions">
               <a
@@ -108,17 +168,62 @@ export default function Home() {
           </div>
 
           <div className="heroVisual">
-            <Image
-              src="/images/hero-protese.png"
-              alt="Retrato ilustrativo usado na demonstração da landing page"
-              className="heroPhoto"
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 44vw"
-            />
+            <div className="portraitHalo" aria-hidden="true" />
+            <div className="portraitFrame">
+              <Image
+                src="/images/hero-protese.png"
+                alt="Retrato ilustrativo usado na demonstração da landing page"
+                className="heroPhoto"
+                fill
+                priority
+                sizes="(max-width: 900px) 78vw, 38vw"
+              />
+            </div>
+            <div className="glassCard">
+              <small>DEMONSTRAÇÃO</small>
+              <strong>Identidade visual criada para este projeto.</strong>
+            </div>
             <small className="imageDisclaimer">Imagem ilustrativa gerada para esta demonstração</small>
           </div>
         </div>
+
+        <button type="button" className="slideArrow right" onClick={nextSlide} aria-label="Próxima apresentação">
+          <Arrow />
+        </button>
+
+        <div className="slideControls">
+          <span>{String(slide + 1).padStart(2, "0")}</span>
+          <div className="dots">
+            {slides.map((item, index) => (
+              <button
+                type="button"
+                key={item.kicker}
+                className={slide === index ? "active" : ""}
+                aria-label={`Abrir apresentação ${index + 1}`}
+                aria-current={slide === index ? "true" : undefined}
+                onClick={() => {
+                  setCarouselPaused(true);
+                  setSlide(index);
+                }}
+              />
+            ))}
+          </div>
+          <span>{String(slides.length).padStart(2, "0")}</span>
+          <button
+            type="button"
+            className="rotationToggle"
+            onClick={() => setCarouselPaused((paused) => !paused)}
+          >
+            {carouselPaused ? "Reproduzir" : "Pausar"}
+          </button>
+        </div>
+      </section>
+
+      <section className="trustStrip" aria-label="Etapas do atendimento">
+        <div><strong>01</strong><span>Avaliação individual</span></div>
+        <div><strong>02</strong><span>Escolha de materiais</span></div>
+        <div><strong>03</strong><span>Orientação de cuidados</span></div>
+        <div><strong>04</strong><span>Manutenção planejada</span></div>
       </section>
 
       <section className="section about" id="sobre">
